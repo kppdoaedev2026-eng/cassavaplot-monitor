@@ -1,0 +1,40 @@
+name: Deploy GitHub Pages (GeoJSON / assets)
+
+# Publishes the repo root to GitHub Pages when map layers or assets change.
+# Unlike deploy.yml, this never pushes code to Google Apps Script.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'geojson/**'
+      - 'assets/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: Deploy GeoJSON to GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
